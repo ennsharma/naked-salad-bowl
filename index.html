@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b2a17">
+<title>Naked Salad Bowl 🥗</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg1:#06170c; --bg2:#0e3b1f; --card:rgba(255,255,255,.07); --card2:rgba(255,255,255,.12);
+  --lime:#b6ff3b; --mint:#5cffb0; --pink:#ff5fa2; --tomato:#ff4d3d; --sun:#ffd84d; --ink:#eafff0; --mute:#9fc7ad;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background-color:#06170c;background:linear-gradient(160deg,var(--bg2),var(--bg1));background-attachment:fixed;color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
+html,body{background-color:#06170c}
+body{overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+input,select{font-family:inherit}
+#app{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom))}
+.logo{font-family:'Rubik Mono One',sans-serif;text-align:center;line-height:.95;margin:18px 0 6px;letter-spacing:-1px}
+.logo .l1{font-size:40px;color:var(--lime);display:block}
+.logo .l2{font-size:30px;color:var(--ink);display:block}
+.logo .bowl{font-size:48px;display:block}
+.tag{text-align:center;color:var(--mute);margin:0 0 18px;font-weight:500}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);padding:16px;margin:12px 0;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 10px;font-size:18px;letter-spacing:.3px}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.input{width:100%;background:rgba(0,0,0,.35);border:2px solid rgba(182,255,59,.25);color:var(--ink);border-radius:16px;padding:13px 14px;font-size:18px;outline:none}
+.input:focus{border-color:var(--lime);box-shadow:0 0 0 4px rgba(182,255,59,.15)}
+.code-input{text-transform:uppercase;letter-spacing:8px;text-align:center;font-family:'Rubik Mono One';font-size:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:18px;font-weight:700;font-size:18px;background:var(--card2);transition:transform .08s}
+.btn:active{transform:scale(.96)}
+.btn.big{width:100%;padding:18px;font-size:21px}
+.btn.lime{background:linear-gradient(180deg,#d4ff7a,var(--lime));color:#0b2a12;box-shadow:0 6px 0 #5f9a14,0 10px 24px rgba(182,255,59,.3)}
+.btn.pink{background:linear-gradient(180deg,#ff8fc0,var(--pink));color:#3a0820;box-shadow:0 6px 0 #a3245e,0 10px 24px rgba(255,95,162,.3)}
+.btn.tomato{background:linear-gradient(180deg,#ff7d6f,var(--tomato));color:#fff;box-shadow:0 6px 0 #9d2219}
+.btn.ghost{background:transparent;border:2px solid rgba(255,255,255,.18)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:12px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.av{aspect-ratio:1;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;background:rgba(0,0,0,.25);border:3px solid transparent;transition:transform .12s}
+.av.on{border-color:var(--lime);background:rgba(182,255,59,.15)}
+.face{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:26px;flex:none;position:relative}
+.face.xl{width:96px;height:96px;font-size:62px}
+.dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#555;border:2px solid #0b2a17}
+.dot.on{background:#3dff7a}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.3);font-size:13px;font-weight:600}
+.roomcode{font-family:'Rubik Mono One';font-size:40px;letter-spacing:6px;color:var(--sun)}
+.teams{display:grid;gap:10px}
+.team{border-radius:20px;padding:12px;border:2px solid;position:relative}
+.team .tname{font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);padding:4px 10px 4px 4px;border-radius:999px;font-weight:600;font-size:15px}
+.pchip .face{width:32px;height:32px;font-size:19px}
+.pchip.me{outline:2px solid var(--lime)}
+.muted{color:var(--mute)}
+.center{text-align:center}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;background:transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button.on{background:var(--lime);color:#0b2a12}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+.setrow label{font-weight:600}
+.chit{background:#fffbe8;color:#2b2a16;border-radius:16px;padding:14px;margin:12px 0;position:relative}
+.chit .num{font-weight:700;font-size:13px;color:#6b6a4a}
+.chit input{width:100%;border:0;border-bottom:2px dashed #c9bd8a;background:transparent;font-size:19px;padding:8px 36px 8px 4px;font-family:inherit;color:#2b2a16;outline:none}
+.chit input:focus{border-bottom-color:#5f9a14}
+.chit .wl{position:relative}
+.chit .dice{position:absolute;right:0;top:4px;background:none;font-size:20px;padding:4px}
+.bigchit{background:linear-gradient(170deg,#fffbe8,#efe3b4);color:#232211;border-radius:24px;padding:18px 16px;box-shadow:0 10px 0 rgba(0,0,0,.3),0 20px 50px rgba(0,0,0,.4);margin:14px 0}
+.word{font-size:28px;font-weight:700;padding:12px 10px;border-radius:14px;margin:6px 0;display:flex;align-items:center;gap:10px;transition:all .2s}
+.word .n{font-size:14px;background:#2b2a16;color:#fffbe8;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.word.done{opacity:.45;text-decoration:line-through}
+.word.done .n{background:#5f9a14}
+.word.cur{background:#d6ff8c}
+.word.next{opacity:.55}
+.timer{font-family:'Rubik Mono One';font-size:64px;text-align:center;color:var(--lime);line-height:1}
+.timer.warn{color:var(--tomato);text-shadow:none}
+.tbar{height:10px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}
+.tbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--mint));border-radius:10px;transition:width .25s linear}
+.scorestrip{display:flex;gap:8px;margin:6px 0 4px}
+.scorestrip .s{flex:1;border-radius:16px;padding:8px 10px;text-align:center;border:2px solid;position:relative}
+.scorestrip .s b{font-family:'Rubik Mono One';font-size:24px;display:block}
+.scorestrip .s span{font-size:12px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorestrip .s.up{box-shadow:0 0 0 3px #fff,0 0 22px currentColor}
+.roundbadge{display:inline-block;background:var(--pink);color:#fff;border-radius:12px;padding:4px 12px;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.hero{text-align:center;padding:10px 0}
+.hero h1{font-family:'Rubik Mono One';font-size:30px;margin:10px 0;line-height:1.1}
+.hero .emoji{font-size:56px;display:block}
+.adj{display:inline-flex;gap:4px;margin-left:6px}.adj button{width:26px;height:26px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font:700 16px Fredoka,sans-serif;cursor:pointer;padding:0}
+.aside{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);color:inherit;border-radius:14px;padding:10px 12px;margin:0 0 10px;font:600 15px Fredoka,sans-serif;text-align:left;cursor:pointer}.aside b{color:var(--lime);flex:none}
+.pips{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.pips i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-block;border:2px solid rgba(255,255,255,.25)}
+.pips i.on{background:var(--lime);border-color:var(--lime);box-shadow:0 0 12px var(--lime)}
+.feed{font-size:14px;color:var(--mute);max-height:160px;overflow:auto}
+.feed div{padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.07)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.iconbtn{background:var(--card);border-radius:12px;padding:8px 10px;font-size:18px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:14px;z-index:40;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .2s}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+.award{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:rgba(0,0,0,.25);margin:8px 0}
+.award b{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15;display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#0f2f1a;border-radius:26px 26px 0 0;padding:18px;width:100%;max-width:540px;max-height:90vh;overflow:auto;border-top:2px solid var(--lime)}
+.rules li{margin:6px 0}
+a{color:var(--lime)}
+.foot{color:var(--mute);text-align:center;font-size:12px;margin-top:20px}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================== CONFIG ================== */
+const SUPABASE_URL = 'https://dpbevzgofsprxipzyzlj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ZDdyBa1GAPUu3AoRHWHAHQ_AKQZ1N41';
+const TABLE = 'nsb_rooms';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth:{persistSession:false}, realtime:{params:{eventsPerSecond:20}} });
+
+/* ================== DATA ================== */
+const AVATARS = [
+  ['🥬','Kale Kid','#2e8b3d'],['🥦','Brock Lee','#1f6f3a'],['🥒','Cool Cuke','#3aa35b'],['🥑','Avo-cuddle','#5d7a1c'],
+  ['🌽','Corny','#b8901a'],['🥕','Carrot Top','#d4661f'],['🍅','Tomato Toes','#c7362b'],['🫑','Pepper Pal','#3f9a2a'],
+  ['🧅','Shallot Holmes','#9b5a8a'],['🧄','Garlic Gal','#a89a7a'],['🍄','Fun Guy','#a4442f'],['🌶️','Hot Stuff','#c4231c'],
+  ['🫛','Pea Pod','#4fae3b'],['🍋','Zesty','#c7b222'],['🥥','Coco Loco','#7a5434'],['🍞','Crouton','#c88a3a'],
+];
+const TEAM_NAMES = ['Team Kale','Team Romaine','Team Spinach','Team Arugula'];
+const TEAM_COLORS = ['#b6ff3b','#ff5fa2','#5cd6ff','#ffd84d'];
+const ROUNDS = {
+  taboo:    {name:'Taboo', sub:'Describe it', emoji:'🗣️', rules:'Say anything except the words on the chit. No rhymes, spelling or pointing. Guess all words in order to score the chit.'},
+  charades: {name:'Charades', sub:'Act it out', emoji:'🕺', rules:'No words or sounds. Act out each word in order.'},
+  oneword:  {name:'One Word', sub:'One clue word only', emoji:'☝️', rules:'Give exactly one word as a clue for each word on the chit.'},
+  hum:      {name:'Sounds', sub:'Sounds only (bonus)', emoji:'🎶', rules:'No words and no acting. Only sounds and humming.'},
+};
+const ROUND_ORDER = ['taboo','charades','oneword','hum'];
+const BANK = ['Taylor Swift','Eiffel Tower','pizza','Shrek','dinosaur','Beyoncé','The Titanic','avocado toast','yoga','Batman','skydiving','karaoke','Harry Potter','tacos','Oprah','Mount Everest','penguin','Elvis','Netflix','time travel','mermaid','Las Vegas','spaghetti','Spider-Man','zombie','Mona Lisa','sushi','Gandalf','tornado','disco ball','Barbie','volcano','kangaroo','Abraham Lincoln','Pikachu','lightsaber','camping','The Beatles','donut','Kim Kardashian','pirate','snowman','Godzilla','surfing','Lady Gaga','unicorn','The Matrix','hot tub','Nemo','Dolly Parton','ninja','bubble wrap','Cleopatra','Yoda','chicken nuggets','escalator','Big Ben','Ross Geller','tightrope','vampire','Mario','fireworks','Kermit','bagpipes','Snoop Dogg','Jurassic Park','limbo','Sherlock Holmes','lasagna','rollercoaster','Rihanna','robot','Paris','flamingo','haunted house','Elton John','marathon','The Simpsons','pancakes','astronaut','Mr. Bean','sloth','Hamilton','tiramisu','scuba diving','Michael Jackson','lighthouse','croissant','Jack Sparrow','IKEA','sumo wrestler','Bigfoot','Chewbacca','wedding','Queen Elizabeth','popcorn','tango','Thor','pickle','cowboy','The Office','koala','Dracula','skateboard','Shakira','Stonehenge','Gordon Ramsay','spin class','cheese fondue','Wonder Woman','hula hoop','Frankenstein','Venice','bubble tea','Elmo','meditation','Zeus','typewriter','Dua Lipa','Minecraft','Tarzan','salsa dancing','The Hulk','burrito','Rocky Balboa','jazz hands','Cinderella','ostrich','chandelier','Kanye','Napoleon','moonwalk','caesar salad','kale smoothie','salad spinner','ranch dressing'];
+
+/* ================== STATE ================== */
+const LS = {
+  get(k,d){try{const v=localStorage.getItem('nsb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('nsb_'+k,JSON.stringify(v))}catch(e){}},
+};
+const uid = ()=> (crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
+const ME = LS.get('pid') || (()=>{const id=uid(); LS.set('pid',id); return id})();
+const profile = LS.get('profile', {name:'', avatar: Math.floor(Math.random()*AVATARS.length)});
+const S = { code:null, state:null, version:0, online:new Set(), channel:null, seenEvt:null, muted:LS.get('muted',false) };
+const ui = { joinCode:'', editProfile:false, drafts:LS.get('drafts',{}), showRules:false, busy:false, ending:false, lastTickSec:null };
+
+const params = new URLSearchParams(location.search);
+if(params.get('room')) ui.joinCode = params.get('room').toUpperCase().slice(0,4);
+
+/* ================== HELPERS ================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const now = ()=>Date.now();
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function face(p,cls='',showDot=false){const a=AVATARS[p?.avatar??0]||AVATARS[0];return `<span class="face ${cls}" style="background:${a[2]}">${a[0]}${showDot?`<i class="dot ${S.online.has(p.id)?'on':''}"></i>`:''}</span>`}
+function teamMembers(st,ti){return Object.values(st.players).filter(p=>p.team===ti).sort((a,b)=>a.joinedAt-b.joinedAt)}
+function activeTeams(st){return st.teams.map((t,i)=>i).filter(i=>teamMembers(st,i).length>0)}
+function me(){return S.state?.players?.[ME]}
+function isHost(){return S.state?.hostId===ME}
+function chitsFor(st,pid){return Object.values(st.chits).filter(c=>c.by===pid)}
+function stat(st,pid){st.stats[pid]=st.stats[pid]||{chits:0,skips:0,fouled:0,fouls:0,best:null};return st.stats[pid]}
+function pushLog(st,text){st.log=(st.log||[]);st.log.unshift({t:now(),text});st.log=st.log.slice(0,25)}
+function evt(st,type,text,extra={}){st.evt={n:(st.evt?.n||0)+1,type,text,...extra}}
+const GAMES='nsb_games';
+function recordGame(st,final){
+  if(!st.gameId)return;
+  const ts=st.teams.slice(0,st.settings.teamCount);
+  const row={id:st.gameId,room_code:st.code,settings:st.settings,
+    players:Object.values(st.players).map(p=>({name:p.name,avatar:AVATARS[p.avatar]?.[0],team:ts[p.team]?.name})),
+    teams:ts.map(t=>t.name),chits_count:Object.keys(st.chits).length,started_at:new Date(st.gameStartedAt||now()).toISOString(),updated_at:new Date().toISOString()};
+  if(final){
+    const act=activeTeams(st).map(i=>ts[i]);const top=Math.max(...act.map(t=>t.score));const w=act.filter(t=>t.score===top);
+    Object.assign(row,{status:'finished',ended_at:new Date().toISOString(),final_scores:Object.fromEntries(act.map(t=>[t.name,t.score])),winner:w.length===1?w[0].name:'tie',rounds_played:st.roundIdx+1,turns_played:st.turnNo});
+  } else row.status='in_progress';
+  sb.from(GAMES).upsert(row).then(({error})=>{if(error)console.error('history',error)});
+}
+function genCode(){const L='BCDFGHJKLMNPQRSTVWXZ';let c='';for(let i=0;i<4;i++)c+=L[Math.floor(Math.random()*L.length)];return c}
+function roundKey(st){return st.settings.rounds[st.roundIdx]}
+
+/* ================== SOUND ================== */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(freq,dur=.12,type='sine',vol=.18,delay=0){if(S.muted)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;const t=a.currentTime+delay;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+const SFX={
+  word(){tone(880,.1,'triangle');tone(1320,.12,'triangle',.15,.06)},
+  chit(){[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.07))},
+  skip(){tone(300,.15,'sawtooth',.08);tone(220,.2,'sawtooth',.08,.1)},
+  foul(){tone(180,.35,'square',.12);tone(120,.4,'square',.1,.15)},
+  buzz(){tone(110,.7,'sawtooth',.2);tone(116,.7,'sawtooth',.15)},
+  tick(){tone(1200,.04,'square',.06)},
+  start(){[392,523,659].forEach((f,i)=>tone(f,.15,'triangle',.18,i*.1))},
+  pop(){tone(660,.06,'sine',.12)},
+  win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.2,'triangle',.18,i*.12))},
+};
+function buzzPhone(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ================== NETWORK ================== */
+async function fetchRoom(code){
+  const {data,error}=await sb.from(TABLE).select('state,version').eq('code',code).maybeSingle();
+  if(error) throw error; return data;
+}
+function applyRemote(state,version){
+  if(!state||version<=S.version) return;
+  S.state=state;S.version=version;
+  onStateChanged();
+}
+async function refetch(){
+  if(!S.code) return;
+  try{const d=await fetchRoom(S.code);if(d)applyRemote(d.state,d.version)}catch(e){}
+}
+// Optimistic compare-and-swap mutation. fn gets a fresh clone and returns it (or null to abort).
+async function mutate(fn){
+  for(let i=0;i<12;i++){
+    const v=S.version; const base=S.state;
+    const next=fn(structuredClone(base));
+    if(!next) return false;
+    const {data,error}=await sb.from(TABLE).update({state:next,version:v+1,updated_at:new Date().toISOString()}).eq('code',S.code).eq('version',v).select('version');
+    if(error){console.error(error);toast('Connection problem, try again');return false}
+    if(data&&data.length){ if(S.version===v){S.state=next;S.version=v+1;onStateChanged();} return true; }
+    await refetch(); await sleep(40+Math.random()*160);
+  }
+  toast('Busy, try again'); return false;
+}
+function subscribe(code){
+  if(S.channel){sb.removeChannel(S.channel)}
+  const ch=sb.channel('nsb-'+code,{config:{presence:{key:ME}}});
+  ch.on('postgres_changes',{event:'UPDATE',schema:'public',table:TABLE,filter:'code=eq.'+code},p=>{if(p.new)applyRemote(p.new.state,p.new.version)});
+  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();S.online=new Set(Object.keys(st));render()});
+  ch.subscribe(async status=>{if(status==='SUBSCRIBED'){await ch.track({at:now()});refetch()}});
+  S.channel=ch;
+}
+setInterval(()=>{if(S.code&&document.visibilityState==='visible')refetch()},3500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refetch()});
+
+/* ================== ROOM ACTIONS ================== */
+function newPlayer(st){
+  // auto-assign to smallest team
+  const counts=st.teams.map((t,i)=>teamMembers(st,i).length);
+  const team=counts.indexOf(Math.min(...counts));
+  return {id:ME,name:profile.name.trim().slice(0,18),avatar:profile.avatar,team,joinedAt:now()};
+}
+function freshState(code){
+  const tn=TEAM_NAMES;
+  return {
+    code,hostId:ME,createdAt:now(),phase:'lobby',
+    settings:{chitsPerPlayer:3,wordsPerChit:3,turnSeconds:60,rounds:['taboo','charades','oneword'],skipsPerTurn:1,fouls:true,teamCount:2},
+    teams:[0,1,2,3].map(i=>({name:tn[i],color:TEAM_COLORS[i],score:0})),
+    players:{},chits:{},stats:{},log:[],evt:{n:0},
+    roundIdx:0,bowl:[],turnTeam:0,teamPtr:[0,0,0,0],turn:null,carry:null,turnNo:0,
+  };
+}
+async function createRoom(){
+  if(!validProfile())return;
+  ui.busy=true;render();
+  for(let i=0;i<6;i++){
+    const code=genCode(); const st=freshState(code); st.players[ME]=newPlayer(st); st.players[ME].team=0;
+    const {error}=await sb.from(TABLE).insert({code,state:st,version:1});
+    if(!error){S.code=code;S.state=st;S.version=1;S.seenEvt=0;LS.set('room',code);enterRoom();ui.busy=false;return}
+    if(!String(error.code).includes('23505')){console.error(error);toast('Could not create a room');break}
+  }
+  ui.busy=false;render();
+}
+async function joinRoom(code,silent){
+  code=(code||'').toUpperCase().trim();
+  if(code.length!==4){if(!silent)toast('Codes are 4 letters');return}
+  if(!silent&&!validProfile())return;
+  ui.busy=true;render();
+  let d;try{d=await fetchRoom(code)}catch(e){}
+  ui.busy=false;
+  if(!d){if(!silent)toast('No room with code '+code);LS.set('room',null);render();return}
+  S.code=code;S.state=d.state;S.version=d.version;S.seenEvt=d.state.evt?.n||0;
+  if(!d.state.players[ME]){
+    if(silent&&!profile.name){S.code=null;S.state=null;render();return}
+    await mutate(st=>{if(st.players[ME])return null;st.players[ME]=newPlayer(st);pushLog(st,`${st.players[ME].name} joined`);return st});
+  }
+  LS.set('room',code);enterRoom();
+}
+function enterRoom(){
+  subscribe(S.code);
+  history.replaceState(null,'','?room='+S.code);
+  render();
+}
+function leaveRoom(){
+  if(!confirmLeave())return;
+  const code=S.code;
+  mutate(st=>{delete st.players[ME];if(st.hostId===ME){const rest=Object.values(st.players).sort((a,b)=>a.joinedAt-b.joinedAt);st.hostId=rest[0]?.id||null}return st}).finally(()=>{
+    if(S.channel)sb.removeChannel(S.channel);S.channel=null;S.code=null;S.state=null;S.version=0;LS.set('room',null);history.replaceState(null,'',location.pathname);render();
+  });
+}
+function confirmLeave(){return window.confirm('Leave this room?')}
+function validProfile(){
+  if(!profile.name.trim()){toast('Enter your name first');const el=$('#name');el&&el.focus();el&&el.classList.add('shake');return false}
+  LS.set('profile',profile);return true;
+}
+
+/* ---------- lobby actions ---------- */
+const A = {};
+A.setTeam=ti=>mutate(st=>{if(!st.players[ME])return null;st.players[ME].team=+ti;return st});
+A.toss=()=>mutate(st=>{const ids=shuffle(Object.keys(st.players));const n=st.settings.teamCount;ids.forEach((id,i)=>st.players[id].team=i%n);return st});
+A.renameTeam=ti=>{const cur=S.state.teams[ti].name;const n=prompt('Team name',cur);if(n&&n.trim())mutate(st=>{st.teams[ti].name=n.trim().slice(0,24);return st})};
+A.set=(key,val)=>mutate(st=>{
+  if(key==='rounds'){const r=st.settings.rounds;const i=r.indexOf(val);if(i>=0){if(r.length===1)return null;r.splice(i,1)}else r.push(val);st.settings.rounds=ROUND_ORDER.filter(k=>st.settings.rounds.includes(k));return st}
+  if(key==='fouls'){st.settings.fouls=!st.settings.fouls;return st}
+  st.settings[key]=+val;
+  if(key==='teamCount'){Object.values(st.players).forEach(p=>{if(p.team>=+val)p.team=Math.floor(Math.random()*+val)})}
+  return st});
+A.kick=pid=>{const p=S.state.players[pid];if(!p||!confirm(`Remove ${p.name}?`))return;mutate(st=>{delete st.players[pid];Object.keys(st.chits).forEach(k=>{if(st.chits[k].by===pid&&st.phase==='writing')delete st.chits[k]});pushLog(st,`${p.name} was removed`);return st})};
+A.claimHost=()=>mutate(st=>{st.hostId=ME;pushLog(st,`${st.players[ME]?.name} is now the host`);return st});
+A.startWriting=()=>mutate(st=>{if(st.phase!=='lobby')return null;st.phase='writing';st.chits={};return st});
+A.editProfile=()=>{ui.editProfile=true;render()};
+A.saveProfile=()=>{if(!validProfile())return;ui.editProfile=false;mutate(st=>{if(!st.players[ME])return null;st.players[ME].name=profile.name.trim().slice(0,18);st.players[ME].avatar=profile.avatar;return st})};
+A.closeModal=()=>{ui.editProfile=false;ui.showRules=false;render()};
+A.rules=()=>{ui.showRules=true;render()};
+A.mute=()=>{S.muted=!S.muted;LS.set('muted',S.muted);render()};
+A.share=async()=>{const url=location.origin+location.pathname+'?room='+S.code;const text=`Join my Naked Salad Bowl game. Code: ${S.code}`;if(navigator.share){try{await navigator.share({title:'Naked Salad Bowl',text,url});return}catch(e){}}try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){prompt('Copy this link',url)}};
+A.avatar=i=>{profile.avatar=+i;LS.set('profile',profile);render()};
+A.create=()=>createRoom();
+A.join=()=>joinRoom(ui.joinCode);
+A.leave=()=>leaveRoom();
+
+/* ---------- writing ---------- */
+function draftKey(){return S.code+':'+ME}
+function getDraft(){const st=S.state;const n=st.settings.chitsPerPlayer,w=st.settings.wordsPerChit;let d=ui.drafts[draftKey()];if(!d)d=ui.drafts[draftKey()]=[];for(let i=0;i<n;i++){d[i]=d[i]||[];for(let j=0;j<w;j++)d[i][j]=d[i][j]||''}d.length=n;d.forEach(c=>c.length=w);return d}
+function saveDrafts(){LS.set('drafts',ui.drafts)}
+A.dice=(arg)=>{const [i,j]=arg.split('-').map(Number);const d=getDraft();const used=d.flat();d[i][j]=pick(BANK.filter(w=>!used.includes(w)));saveDrafts();SFX.pop();render()};
+A.submitChits=()=>{
+  const d=getDraft();
+  const bad=d.some(c=>c.some(w=>!w.trim()));
+  if(bad){toast('Fill in every word');return}
+  mutate(st=>{if(st.phase!=='writing'&&st.phase!=='lobby'&&!st.players[ME])return null;
+    Object.keys(st.chits).forEach(k=>{if(st.chits[k].by===ME)delete st.chits[k]});
+    d.forEach(c=>{const id=uid().slice(0,8);st.chits[id]={id,by:ME,words:c.map(w=>w.trim().slice(0,40))}});
+    // late submission during play: add to the bowl
+    if(st.phase!=='writing'&&st.phase!=='lobby'){Object.values(st.chits).filter(c=>c.by===ME).forEach(c=>{if(!st.bowl.includes(c.id))st.bowl.push(c.id)})}
+    pushLog(st,`${st.players[ME].name} submitted ${d.length} chits`);return st}).then(ok=>{if(ok){SFX.chit();}});
+};
+A.editChits=()=>{const mine=chitsFor(S.state,ME);ui.drafts[draftKey()]=mine.map(c=>c.words.slice());saveDrafts();mutate(st=>{if(st.phase!=='writing')return null;Object.keys(st.chits).forEach(k=>{if(st.chits[k].by===ME)delete st.chits[k]});return st})};
+A.startGame=()=>mutate(st=>{
+  if(st.phase!=='writing')return null;
+  if(Object.keys(st.chits).length===0)return null;
+  st.phase='roundIntro';st.roundIdx=0;st.bowl=shuffle(Object.keys(st.chits));st.gameId=uid();st.gameStartedAt=now();
+  st.teams.forEach(t=>t.score=0);st.stats={};st.turnNo=0;st.carry=null;
+  const at=activeTeams(st);st.turnTeam=at[Math.floor(Math.random()*at.length)];st.teamPtr=[0,0,0,0];
+  pushLog(st,'Game started');
+  return st}).then(ok=>{if(ok)recordGame(S.state,false)});
+
+/* ---------- turns ---------- */
+function currentClueGiver(st){const m=teamMembers(st,st.turnTeam);if(!m.length)return null;return m[st.teamPtr[st.turnTeam]%m.length]}
+function setupTurn(st,carryMs){
+  const at=activeTeams(st);if(!at.includes(st.turnTeam))st.turnTeam=at[0];
+  const p=currentClueGiver(st);
+  st.turnNo++;
+  st.turn={no:st.turnNo,pid:p.id,team:st.turnTeam,status:'ready',endsAt:null,remainingMs:carryMs||st.settings.turnSeconds*1000,bonus:!!carryMs,chit:null,wordIdx:0,skipsLeft:st.settings.skipsPerTurn,got:[],aside:[],chitAt:null};
+}
+function drawChit(st,exclude){
+  const t=st.turn;t.aside=(t.aside||[]).filter(c=>st.bowl.includes(c)&&c!==exclude);
+  const pool=st.bowl.filter(c=>c!==exclude&&st.chits[c]&&!t.aside.includes(c));
+  let next=pool.length?pick(pool):null;
+  if(!next&&t.aside.length){next=t.aside.shift()}
+  if(!next)next=st.bowl.find(c=>st.chits[c])||null;
+  t.chit=next;t.wordIdx=0;t.chitAt=now();
+}
+function freshCount(st){const t=st.turn;return st.bowl.filter(c=>c!==t.chit&&st.chits[c]&&!(t.aside||[]).includes(c)).length}
+function advanceTeam(st){
+  st.teamPtr[st.turnTeam]=(st.teamPtr[st.turnTeam]||0)+1;
+  const at=activeTeams(st);const i=at.indexOf(st.turnTeam);st.turnTeam=at[(i+1)%at.length];
+}
+A.beginRound=()=>mutate(st=>{if(st.phase!=='roundIntro')return null;st.phase='turn';setupTurn(st,st.carry?.ms);if(st.carry){/* same giver continues */const p=st.players[st.carry.pid];if(p){st.turnTeam=p.team;st.turn.pid=p.id;st.turn.team=p.team}}st.carry=null;return st});
+A.startTurn=()=>mutate(st=>{const t=st.turn;if(st.phase!=='turn'||!t||t.status!=='ready'||t.pid!==ME)return null;t.status='live';t.endsAt=now()+t.remainingMs;drawChit(st);return st}).then(ok=>{if(ok){wake(true)}});
+A.got=()=>{const T=S.state.turn;mutate(st=>{const t=st.turn;if(!t||t.status!=='live'||t.pid!==ME||t.no!==T.no||!t.chit||t.chit!==T.chit)return null;
+  {
+    st.teams[t.team].score++;st.bowl=st.bowl.filter(x=>x!==t.chit);t.got.push(t.chit);
+    const s=stat(st,ME);s.chits++;const dt=now()-(t.chitAt||now());if(s.best==null||dt<s.best)s.best=dt;
+    pushLog(st,`${st.teams[t.team].name} scored a chit`);
+    evt(st,'chit','Scored',{team:t.team});
+    if(st.bowl.length===0){
+      const left=t.endsAt-now();
+      st.carry=left>3000?{pid:ME,ms:Math.round(left)}:null;
+      if(!st.carry)advanceTeam(st);
+      st.turn=null;st.phase='roundEnd';evt(st,'roundEnd','Round over');
+    } else drawChit(st,t.chit);
+  }
+  return st}).then(ok=>{if(ok)SFX.word()})};
+A.skip=()=>{const T=S.state.turn;mutate(st=>{const t=st.turn;if(!t||t.status!=='live'||t.pid!==ME||t.no!==T.no||t.skipsLeft<=0||!t.chit)return null;if(freshCount(st)<1)return null;t.skipsLeft--;stat(st,ME).skips++;const old=t.chit;t.aside=(t.aside||[]).concat(old);drawChit(st,old);t.aside=t.aside.concat(old).filter((c,i,a)=>a.indexOf(c)===i);evt(st,'skip','Passed',{silent:true});return st}).then(ok=>{if(ok)SFX.skip()})};
+A.back=(id)=>{const T=S.state.turn;mutate(st=>{const t=st.turn;if(!t||t.status!=='live'||t.pid!==ME||t.no!==T.no)return null;const a=t.aside||[];if(!a.includes(id)||!st.bowl.includes(id))return null;
+  t.aside=a.filter(c=>c!==id);if(t.chit&&t.chit!==id)t.aside.push(t.chit);t.chit=id;t.chitAt=now();return st})};
+A.adjScore=(arg)=>{const [i,d]=arg.split('|').map(Number);if(!isHost())return;mutate(st=>{if(st.hostId!==ME||!st.teams[i])return null;st.teams[i].score=Math.max(0,(st.teams[i].score||0)+d);pushLog(st,`Host set ${st.teams[i].name} to ${st.teams[i].score}`);return st})};
+A.foul=()=>{const T=S.state.turn;mutate(st=>{const t=st.turn;if(!t||t.status!=='live'||t.no!==T.no||!st.settings.fouls)return null;const p=st.players[ME];if(!p||p.team===t.team)return null;
+  stat(st,ME).fouls++;stat(st,t.pid).fouled++;const c=st.chits[t.chit];
+  pushLog(st,`${p.name} called a foul on ${st.players[t.pid]?.name}`);
+  evt(st,'foul',`Foul called by ${p.name}. Chit back in the bowl.`);drawChit(st,t.chit);return st})};
+A.pause=()=>mutate(st=>{const t=st.turn;if(!t||t.status!=='live')return null;if(t.pid!==ME&&st.hostId!==ME)return null;t.remainingMs=Math.max(0,t.endsAt-now());t.status='paused';return st});
+A.resume=()=>mutate(st=>{const t=st.turn;if(!t||t.status!=='paused')return null;if(t.pid!==ME&&st.hostId!==ME)return null;t.status='live';t.endsAt=now()+t.remainingMs;return st});
+A.passTurn=()=>{if(!confirm('Skip this player\'s turn?'))return;mutate(st=>{if(st.phase!=='turn')return null;advanceTeam(st);setupTurn(st);return st})};
+A.endEarly=()=>{const t=S.state.turn;if(!t||!confirm('End this turn now?'))return;mutate(st=>{const u=st.turn;if(st.phase!=='turn'||!u||u.no!==t.no||u.status==='ready')return null;if(u.pid!==ME&&st.hostId!==ME)return null;
+  pushLog(st,`${st.players[u.pid]?.name}'s turn ended early: ${u.got.length} chit${u.got.length===1?'':'s'}`);evt(st,'timeup','Turn ended');advanceTeam(st);setupTurn(st);return st})};
+async function endTurn(no){
+  if(ui.ending)return;ui.ending=true;
+  await mutate(st=>{const t=st.turn;if(st.phase!=='turn'||!t||t.no!==no||t.status!=='live')return null;if(now()<t.endsAt-300)return null;
+    pushLog(st,`${st.players[t.pid]?.name}'s turn ended: ${t.got.length} chit${t.got.length===1?'':'s'}`);
+    evt(st,'timeup',"Time's up");advanceTeam(st);setupTurn(st);return st});
+  ui.ending=false;
+}
+A.nextRound=()=>mutate(st=>{if(st.phase!=='roundEnd')return null;
+  if(st.roundIdx+1>=st.settings.rounds.length){st.phase='gameOver';return st}
+  st.roundIdx++;st.bowl=shuffle(Object.keys(st.chits));st.phase='roundIntro';return st}).then(ok=>{if(ok&&S.state.phase==='gameOver')recordGame(S.state,true)});
+A.playAgain=()=>mutate(st=>{if(st.phase!=='gameOver')return null;st.phase='lobby';st.chits={};st.bowl=[];st.turn=null;st.stats={};st.roundIdx=0;st.carry=null;st.teams.forEach(t=>t.score=0);st.log=[];return st}).then(()=>{ui.drafts[draftKey()]=null;saveDrafts()});
+
+/* ================== VIEWS ================== */
+function vHome(){
+  return `
+  <div class="logo"><span class="bowl">🥗</span><span class="l1">NAKED</span><span class="l2">SALAD BOWL</span></div>
+  <p class="tag">A Fishbowl-style party game</p>
+  <div class="card">
+    <h3>Your name and avatar</h3>
+    <input id="name" class="input" maxlength="18" placeholder="Your name" value="${esc(profile.name)}" data-model="name" autocomplete="off">
+    <div style="height:12px"></div>
+    <div class="avatars">${AVATARS.map((a,i)=>`<button class="av ${profile.avatar===i?'on':''}" data-act="avatar" data-arg="${i}">${a[0]}</button>`).join('')}</div>
+  </div>
+  <div class="card">
+    <h3>Join a game</h3>
+    <div class="row"><input id="code" class="input code-input grow" maxlength="4" placeholder="CODE" value="${esc(ui.joinCode)}" data-model="joinCode" autocomplete="off" autocapitalize="characters"><button class="btn pink" data-act="join" ${ui.busy?'disabled':''}>Join</button></div>
+  </div>
+  <button class="btn lime big" data-act="create" ${ui.busy?'disabled':''}>Create a game</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost big" data-act="rules">How to play</button>
+  <p class="foot">Everyone plays on their own phone. One person creates a game, everyone else joins with the code.</p>`;
+}
+function vScore(st,hl){
+  const at=activeTeams(st);
+  return `<div class="scorestrip">${st.teams.slice(0,st.settings.teamCount).map((t,i)=>at.includes(i)||st.phase==='lobby'?`<div class="s ${hl===i?'up':''}" style="border-color:${t.color};color:${t.color}"><span>${esc(t.name)}</span><b>${t.score}</b>${isHost()&&st.phase!=='lobby'&&st.phase!=='writing'?`<span class="adj"><button data-act="adjScore" data-arg="${i}|-1" title="Take a point">−</button><button data-act="adjScore" data-arg="${i}|1" title="Give a point">+</button></span>`:''}</div>`:'').join('')}</div>`;
+}
+function vTop(){
+  const st=S.state;
+  const hostOnline=S.online.has(st.hostId);
+  return `<div class="topbar">
+    <button class="iconbtn" data-act="leave" title="Leave" style="font-size:14px">Leave</button>
+    <span class="pill">Room <b style="color:var(--sun);letter-spacing:2px">${st.code}</b> ${isHost()?'· host':''}</span>
+    <div class="row" style="gap:6px"><button class="iconbtn" data-act="rules" style="font-size:14px">Rules</button><button class="iconbtn" data-act="mute">${S.muted?'🔇':'🔊'}</button></div>
+  </div>
+  ${!hostOnline&&!isHost()&&S.online.size>0&&me()?`<div class="card center" style="padding:10px">The host is offline. <button class="btn sm lime" data-act="claimHost">Become host</button></div>`:''}`;
+}
+function vLobby(){
+  const st=S.state;const n=st.settings.teamCount;const host=isHost();
+  const players=Object.values(st.players);
+  const canStart=players.length>=2&&activeTeams(st).length>=2;
+  const s=st.settings;
+  const seg=(key,opts,fmt=x=>x)=>`<div class="seg">${opts.map(o=>`<button class="${s[key]===o?'on':''}" ${host?`data-act="set" data-arg="${key}|${o}"`:'disabled'}>${fmt(o)}</button>`).join('')}</div>`;
+  return `${vTop()}
+  <div class="card center">
+    <div class="muted" style="font-weight:600">Join code</div>
+    <div class="roomcode">${st.code}</div>
+    <button class="btn sm pink" data-act="share">Share invite link</button>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Teams</h3>${host?`<button class="btn sm lime" data-act="toss">Shuffle teams</button>`:''}</div>
+    <p class="muted" style="margin:6px 0 10px;font-size:14px">Tap a team to join it.</p>
+    <div class="teams">${st.teams.slice(0,n).map((t,i)=>{const m=teamMembers(st,i);return `
+      <div class="team" style="border-color:${t.color};background:${t.color}14" data-act="setTeam" data-arg="${i}">
+        <div class="tname"><span style="color:${t.color}">${esc(t.name)}</span>${host?`<button class="btn sm ghost" data-act="renameTeam" data-arg="${i}">Rename</button>`:''}</div>
+        <div class="plist">${m.map(p=>`<span class="pchip ${p.id===ME?'me':''}">${face(p,'',true)}${esc(p.name)}${p.id===st.hostId?' (host)':''}${host&&p.id!==ME?` <button class="btn sm ghost" style="padding:0 6px" data-act="kick" data-arg="${p.id}">✕</button>`:''}</span>`).join('')||'<span class="muted">No players yet</span>'}</div>
+      </div>`}).join('')}</div>
+    <div style="height:8px"></div>
+    <button class="btn sm ghost" data-act="editProfile">Edit name/avatar</button>
+  </div>
+  <div class="card">
+    <h3>Settings ${host?'':'<span class="muted" style="font-size:13px">(host only)</span>'}</h3>
+    <div class="setrow"><label>Teams</label>${seg('teamCount',[2,3,4])}</div>
+    <div class="setrow"><label>Turn timer</label>${seg('turnSeconds',[30,45,60,90],x=>x+'s')}</div>
+    <div class="setrow"><label>Chits each</label>${seg('chitsPerPlayer',[2,3,4,5])}</div>
+    <div class="setrow"><label>Words per chit</label>${seg('wordsPerChit',[1,2,3,4])}</div>
+    <div class="setrow"><label>Passes per turn</label>${seg('skipsPerTurn',[0,1,2,3])}</div>
+    <div class="setrow"><label>Other team can call fouls</label><div class="seg"><button class="${s.fouls?'on':''}" ${host?'data-act="set" data-arg="fouls|x"':'disabled'}>${s.fouls?'On':'Off'}</button></div></div>
+    <label style="font-weight:600">Rounds</label>
+    <div class="row wrap" style="margin-top:8px">${ROUND_ORDER.map(k=>`<button class="btn sm ${s.rounds.includes(k)?'lime':'ghost'}" ${host?`data-act="set" data-arg="rounds|${k}"`:'disabled'}>${ROUNDS[k].emoji} ${ROUNDS[k].name}</button>`).join('')}</div>
+  </div>
+  ${host?`<button class="btn lime big" data-act="startWriting" ${canStart?'':'disabled'}>Start: write chits</button>${canStart?'':'<p class="center muted">Need at least 2 players on 2 teams.</p>'}`:`<div class="card center muted">Waiting for the host to start…</div>`}`;
+}
+function vWriting(){
+  const st=S.state;const mine=chitsFor(st,ME);const players=Object.values(st.players);
+  const done=players.filter(p=>chitsFor(st,p.id).length>0);
+  const total=Object.keys(st.chits).length;
+  let body='';
+  if(mine.length){
+    body=`<div class="card center"><h3>Your ${mine.length} chits are submitted</h3><button class="btn sm ghost" data-act="editChits">Edit my chits</button></div>`;
+  } else {
+    const d=getDraft();
+    body=`<div class="card"><h3>Write ${st.settings.chitsPerPlayer} chits · ${st.settings.wordsPerChit} word${st.settings.wordsPerChit>1?'s':''} each</h3>
+    <p class="muted" style="margin:0;font-size:14px">People, places or things. A team must guess all ${st.settings.wordsPerChit} words in order to score a chit. 🎲 fills in a random word.</p>
+    ${d.map((c,i)=>`<div class="chit"><span class="num">Chit ${i+1}</span>
+      ${c.map((w,j)=>`<div class="wl"><input id="w${i}-${j}" maxlength="40" placeholder="word ${j+1}" value="${esc(w)}" data-model="draft" data-arg="${i}-${j}" autocomplete="off"><button class="dice" data-act="dice" data-arg="${i}-${j}">🎲</button></div>`).join('')}
+    </div>`).join('')}
+    <button class="btn lime big" data-act="submitChits">Submit chits</button></div>`;
+  }
+  return `${vTop()}
+  <div class="hero"><h1>Write your chits</h1></div>
+  ${body}
+  <div class="card"><h3>Submitted: ${done.length}/${players.length} players · ${total} chits</h3>
+    <div class="plist">${players.map(p=>`<span class="pchip" style="${chitsFor(st,p.id).length?'':'opacity:.45'}">${face(p,'',true)}${esc(p.name)} ${chitsFor(st,p.id).length?'✓':''}</span>`).join('')}</div>
+  </div>
+  ${isHost()?`<button class="btn pink big" data-act="startGame" ${total?'':'disabled'}>${done.length===players.length?'Start game':'Start without waiting'}</button>`:''}`;
+}
+function vRoundIntro(){
+  const st=S.state;const r=ROUNDS[roundKey(st)];
+  return `${vTop()}${vScore(st)}
+  <div class="hero"><span class="roundbadge">Round ${st.roundIdx+1} of ${st.settings.rounds.length}</span>
+    <span class="emoji">${r.emoji}</span><h1>${r.name}</h1><div style="font-size:20px;font-weight:700;color:var(--lime)">${r.sub}</div></div>
+  <div class="card" style="font-size:18px">${r.rules}</div>
+  <div class="card muted center">${st.bowl.length} chits in the bowl. ${st.carry?`<br><b style="color:var(--sun)">${esc(st.players[st.carry.pid]?.name)} continues with ${Math.round(st.carry.ms/1000)}s left.</b>`:''}</div>
+  ${isHost()?`<button class="btn lime big" data-act="beginRound">Start round</button>`:`<div class="card center muted">Waiting for the host…</div>`}`;
+}
+function vTurn(){
+  const st=S.state;const t=st.turn;const giver=st.players[t.pid];const team=st.teams[t.team];const mine=me();
+  const amGiver=t.pid===ME;const myTeam=mine&&mine.team===t.team;
+  const r=ROUNDS[roundKey(st)];
+  const chit=t.chit&&st.chits[t.chit];
+  const timer=`<div class="timer" id="timer" data-ends="${t.endsAt||''}">${Math.ceil(t.remainingMs/1000)}</div><div class="tbar"><i id="tbar" style="width:100%"></i></div>`;
+  const header=`${vTop()}${vScore(st,t.team)}<div class="row" style="justify-content:space-between;margin:6px 0"><span class="roundbadge">R${st.roundIdx+1} · ${r.emoji} ${r.name}</span><span class="pill">${st.bowl.length} chits left</span></div>`;
+  let body='';
+  if(!giver){body=`<div class="card center">The clue-giver left the game. ${isHost()?`<button class="btn sm lime" data-act="passTurn">Next player</button>`:''}</div>`}
+  else if(t.status==='ready'){
+    if(amGiver){
+      body=`<div class="hero">${face(giver,'xl')}<h1 style="color:${team.color}">Your turn</h1><div class="muted" style="font-size:18px">${r.sub}: ${r.rules}</div></div>
+      ${t.bonus?`<div class="card center" style="color:var(--sun);font-weight:700">Time left over from last round: ${Math.round(t.remainingMs/1000)}s</div>`:''}
+      <div class="card center"><b>Your guessers:</b><div class="plist" style="justify-content:center">${teamMembers(st,t.team).filter(p=>p.id!==ME).map(p=>`<span class="pchip">${face(p)}${esc(p.name)}</span>`).join('')||'<span class="muted">No teammates</span>'}</div></div>
+      <button class="btn lime big" data-act="startTurn">Start timer (${Math.round(t.remainingMs/1000)}s)</button>`;
+    } else {
+      body=`<div class="hero">${face(giver,'xl',true)}<h1><span style="color:${team.color}">${esc(giver.name)}</span> is up</h1><div class="muted" style="font-size:18px">${esc(team.name)}</div></div>
+      <div class="card center" style="font-size:18px">${myTeam?'Your team is guessing this turn.':'The other team is up.'+(st.settings.fouls?' You can call a foul if they break the rules.':'')}</div>
+      ${isHost()?`<button class="btn sm ghost" data-act="passTurn">Skip ${esc(giver.name)}'s turn</button>`:''}`;
+    }
+  } else {
+    const paused=t.status==='paused';
+    const ctrl=(amGiver||isHost())?`<button class="btn sm ghost" data-act="${paused?'resume':'pause'}">${paused?'Resume':'Pause'}</button>`:'';
+    const hostEnd=(!amGiver&&isHost())?` <button class="btn sm ghost" data-act="endEarly">End turn</button>`:'';
+    if(amGiver){
+      body=`${timer}
+      ${paused?'<div class="card center" style="font-size:22px">Paused</div><button class="btn lime big" data-act="resume">Resume</button><div style="height:12px"></div><div class="center"><button class="btn sm ghost" data-act="endEarly">End turn</button></div>':chit?`<div class="bigchit">${chit.words.map((w,j)=>`<div class="word"><span class="n">${j+1}</span>${esc(w)}</div>`).join('')}</div>
+      <button class="btn lime big" data-act="got" style="font-size:26px;padding:24px">Got it ✓</button>
+      <div style="height:12px"></div>
+      ${(t.aside||[]).filter(c=>st.chits[c]&&st.bowl.includes(c)).map(c=>`<button class="aside" data-act="back" data-arg="${c}"><span class="muted">Set aside</span> ${st.chits[c].words.map(esc).join(' · ')} <b>Go back</b></button>`).join('')}
+      <div class="row"><button class="btn ghost grow" data-act="skip" ${t.skipsLeft>0&&freshCount(st)>0?'':'disabled'}>Pass (${t.skipsLeft} left)</button>${ctrl}<button class="btn sm ghost" data-act="endEarly">End turn</button></div>`:'<div class="card center">Bowl empty!</div>'}
+      <p class="center muted">Scored this turn: ${t.got.length}</p>`;
+    } else if(myTeam){
+      body=`${timer}
+      <div class="hero"><h1 style="color:${team.color}">Guess!</h1><div class="muted">${esc(giver.name)} is giving clues</div></div>
+      <p class="center" style="font-weight:700">Scored this turn: ${t.got.length}</p>
+      ${paused?'<div class="card center">Paused</div>':''}<div class="center">${ctrl}${hostEnd}</div>`;
+    } else {
+      body=`${timer}
+      <div class="card center"><div style="font-size:18px;margin-bottom:8px"><span style="color:${team.color}">${esc(team.name)}</span> is guessing</div><div class="muted" style="margin-bottom:12px">Scored this turn: ${t.got.length}</div>
+      ${st.settings.fouls&&!paused?`<button class="btn tomato big" data-act="foul">Call foul</button><p class="muted center" style="font-size:13px;margin:6px 0 0">Their current chit goes back in the bowl.</p>`:''}
+      </div><div class="center">${ctrl}${hostEnd}</div>`;
+    }
+  }
+  return `${header}${body}${vFeed()}`;
+}
+function vFeed(){return ''}
+function vRoundEnd(){
+  const st=S.state;const last=st.roundIdx+1>=st.settings.rounds.length;
+  const nextR=!last&&ROUNDS[st.settings.rounds[st.roundIdx+1]];
+  return `${vTop()}
+  <div class="hero"><h1>Round ${st.roundIdx+1} complete</h1></div>
+  ${vScore(st)}
+  ${nextR?`<div class="card center">Up next: <b>${nextR.emoji} ${nextR.name}</b> (${nextR.sub})</div>`:''}
+  ${isHost()?`<button class="btn lime big" data-act="nextRound">${last?'See results':'Next round'}</button>`:`<div class="card center muted">Waiting for the host…</div>`}
+  ${vFeed()}`;
+}
+function awards(st){
+  const P=st.players;const S2=st.stats;const out=[];
+  const best=(f,min)=>{let id=null,v=null;Object.entries(S2).forEach(([k,s])=>{const x=f(s);if(x==null||!P[k])return;if(v==null||(min?x<v:x>v)){v=x;id=k}});return id&&v?[id,v]:null};
+  let a;
+  if(a=best(s=>s.chits))out.push(['🏅','Most chits',`${P[a[0]].name}: ${a[1]}`,a[0]]);
+  if(a=best(s=>s.best,true))out.push(['⚡','Fastest chit',`${P[a[0]].name}: ${(a[1]/1000).toFixed(1)}s`,a[0]]);
+  return out;
+}
+function vGameOver(){
+  const st=S.state;const ts=st.teams.slice(0,st.settings.teamCount).map((t,i)=>({...t,i})).filter(t=>activeTeams(st).includes(t.i)).sort((a,b)=>b.score-a.score);
+  const tie=ts.length>1&&ts[0].score===ts[1].score;
+  return `${vTop()}
+  <div class="hero"><span class="emoji">🏆</span><h1>${tie?'It\'s a tie':`<span style="color:${ts[0].color}">${esc(ts[0].name)}</span> wins`}</h1></div>
+  ${vScore(st,tie?null:ts[0].i)}
+  <div class="card"><h3>Highlights</h3>${awards(st).map(a=>`<div class="award"><span class="a-e">${a[0]}</span>${face(st.players[a[3]])}<div><b>${a[1]}</b><span class="muted">${esc(a[2])}</span></div></div>`).join('')||''}</div>
+  ${isHost()?`<button class="btn lime big" data-act="playAgain">Play again</button>`:''}
+  ${vFeed()}`;
+}
+function vRulesModal(){
+  return `<div class="modal" data-act="closeModal"><div class="sheet" data-stop="1">
+  <h2 style="margin-top:0">How to play</h2>
+  <ol class="rules">
+    <li>One person creates a game and shares the 4-letter code. Everyone joins on their own phone.</li>
+    <li>Split into teams, or let the host shuffle them.</li>
+    <li>Everyone secretly writes chits. Each chit has 3 words.</li>
+    <li>Teams take turns. The clue-giver sees a chit and gets their team to guess <b>all 3 words in order</b>. A chit scores 1 point only when all 3 are guessed. The clue-giver taps Got it once per chit.</li>
+    <li>Stuck? Pass sets the chit aside. You can tap it to go back to it any time during your turn.</li>
+    <li>When the bowl is empty the round ends. All chits go back in for the next round:
+      <ul>${ROUND_ORDER.map(k=>`<li>${ROUNDS[k].emoji} <b>${ROUNDS[k].name}</b> (${ROUNDS[k].sub})</li>`).join('')}</ul></li>
+    <li>Time left when the bowl empties carries over to the same clue-giver next round.</li>
+    <li>Only the clue-giver sees the chit. The other team can call a foul if the rules are broken, which puts the chit back in the bowl.</li>
+    <li>The host can fix scores with the + and − buttons next to each team.</li>
+  </ol>
+  <button class="btn lime big" data-act="closeModal">Close</button></div></div>`;
+}
+function vProfileModal(){
+  return `<div class="modal" data-act="closeModal"><div class="sheet" data-stop="1">
+  <h3>Edit me</h3>
+  <input id="name" class="input" maxlength="18" value="${esc(profile.name)}" data-model="name">
+  <div style="height:10px"></div>
+  <div class="avatars">${AVATARS.map((a,i)=>`<button class="av ${profile.avatar===i?'on':''}" data-act="avatar" data-arg="${i}">${a[0]}</button>`).join('')}</div>
+  <div style="height:12px"></div><button class="btn lime big" data-act="saveProfile">Save</button></div></div>`;
+}
+
+/* ================== RENDER ================== */
+let lastHtml='';
+function view(){
+  let h;
+  const st=S.state;
+  if(!S.code||!st) h=vHome();
+  else if(!st.players[ME]) h=`<div class="card center"><h3>You were removed from this game</h3><button class="btn lime" data-act="leave">Back home</button></div>`;
+  else h=({lobby:vLobby,writing:vWriting,roundIntro:vRoundIntro,turn:vTurn,roundEnd:vRoundEnd,gameOver:vGameOver})[st.phase]();
+  if(ui.showRules)h+=vRulesModal();
+  if(ui.editProfile)h+=vProfileModal();
+  return h;
+}
+function render(){
+  const h=view();if(h===lastHtml)return;lastHtml=h;
+  const ae=document.activeElement;const fid=ae&&ae.id;const sel=fid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
+  const app=$('#app');app.innerHTML=h;
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+  tick();
+}
+function onStateChanged(){
+  const st=S.state;if(!st)return;
+  const e=st.evt||{n:0};
+  if(S.seenEvt==null)S.seenEvt=e.n;
+  if(e.n>S.seenEvt){S.seenEvt=e.n;playEvent(e)}
+  render();
+}
+function playEvent(e){
+  if(e.type==='chit')SFX.chit();
+  if(e.type==='foul'){SFX.foul();buzzPhone([80,40,80]);toast(e.text)}
+  if(e.type==='timeup'){SFX.buzz();buzzPhone([300,100,300]);wake(false);toast(e.text)}
+  if(e.type==='roundEnd')SFX.chit();
+}
+
+/* timer loop */
+function tick(){
+  const st=S.state;if(!st||st.phase!=='turn'||!st.turn)return;
+  const t=st.turn;const el=$('#timer');const bar=$('#tbar');
+  let ms=t.status==='live'?t.endsAt-now():t.remainingMs;ms=Math.max(0,ms);
+  const sec=Math.ceil(ms/1000);
+  if(el){el.textContent=sec;el.classList.toggle('warn',t.status==='live'&&sec<=10)}
+  if(bar){const full=t.bonus?Math.max(t.remainingMs,1):st.settings.turnSeconds*1000;bar.style.width=Math.min(100,ms/full*100)+'%'}
+  if(t.status==='live'){
+    if(sec<=5&&sec>0&&ui.lastTickSec!==sec){ui.lastTickSec=sec;SFX.tick()}
+    if(ms<=0){
+      if(t.pid===ME)endTurn(t.no);
+      else if(now()>t.endsAt+3500&&(isHost()||!S.online.has(t.pid)))endTurn(t.no);
+    }
+  }
+}
+setInterval(tick,200);
+
+/* wake lock so the clue-giver's phone doesn't sleep */
+let wl=null;async function wake(on){try{if(on&&'wakeLock'in navigator){wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+
+/* ================== EVENTS ================== */
+document.addEventListener('click',e=>{
+  ac();
+  const stop=e.target.closest('[data-stop]');
+  const el=e.target.closest('[data-act]');
+  if(!el)return;
+  if(el.classList.contains('modal')&&stop)return; // clicked inside sheet
+  const act=el.dataset.act,arg=el.dataset.arg;
+  if(act==='set'){const [k,v]=arg.split('|');A.set(k,v);e.stopPropagation();return}
+  // nested buttons inside team cards
+  if(act==='setTeam'&&e.target.closest('button'))return;
+  e.stopPropagation();
+  if(A[act])A[act](arg);
+});
+document.addEventListener('input',e=>{
+  const el=e.target;const m=el.dataset.model;if(!m)return;
+  if(m==='name'){profile.name=el.value}
+  else if(m==='joinCode'){ui.joinCode=el.value.toUpperCase().replace(/[^A-Z]/g,'');el.value=ui.joinCode}
+  else if(m==='draft'){const [i,j]=el.dataset.arg.split('-').map(Number);getDraft()[i][j]=el.value;saveDrafts()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='code')A.join();}});
+
+
+/* boot */
+render();
+(async()=>{
+  const want=ui.joinCode||LS.get('room',null);
+  if(want&&profile.name){await joinRoom(want,true)}
+  else if(want){ui.joinCode=want;render()}
+})();
+</script>
+</body>
+</html>
